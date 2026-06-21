@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primer Universal Checkout</title>
+    
+    <link rel="stylesheet" href="https://sdk.primer.io/web/v2.64.4/Checkout.css" />
+</head>
+<body>
+
+    <h1>Complete Your Payment</h1>
+    <div id="checkout-container"></div>
+
+    <script src="https://sdk.primer.io/web/v2.64.4/Primer.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        async function startCheckout() {
+            try {
+                // FetchS the clientToken from your local Node server
+                const response = await fetch('http://localhost:3000/client-session', { method: 'POST' });
+                const sessionData = await response.json();
+               
+                // Extracts the clientToken from Primer's backend response
+                const clientToken = sessionData.clientToken;
+
+                // Passes the token to the SDK to render the UI
+                Primer.showUniversalCheckout(clientToken, {
+                    container: '#checkout-container',
+                    
+                    // Listens for when the user submits their payment info
+                    onCheckoutComplete: (payment) => {
+                        console.log('Payment Successful!', payment);
+                    }
+                });
+
+            } catch (error) {
+                console.error('Checkout initialization failed:', error);
+            }
+        }
+
+        startCheckout();
+    </script>
+</body>
+</html>
